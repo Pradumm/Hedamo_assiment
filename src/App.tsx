@@ -4,7 +4,7 @@ import { ProductModal } from './components/ProductModal';
 import { SearchBar } from './components/SearchBar';
 import { products } from './data/products';
 import { Product } from './types/product';
-import { Bone as Honey, Sparkles } from 'lucide-react';
+import { Bone as Honey, Sparkles, Search } from 'lucide-react'; // ✅ added Search here
 
 function App() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -12,10 +12,14 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredProducts = useMemo(() => {
+    if (!products || !Array.isArray(products)) return []; // safe check
+
+    const term = searchTerm.toLowerCase();
+
     return products.filter(product =>
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.category.toLowerCase().includes(searchTerm.toLowerCase())
+      (product?.name?.toLowerCase() || '').includes(term) ||
+      (product?.description?.toLowerCase() || '').includes(term) ||
+      (product?.category?.toLowerCase() || '').includes(term)
     );
   }, [searchTerm]);
 
@@ -60,7 +64,7 @@ function App() {
         {/* Stats Bar */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-amber-100">
-            <div className="text-3xl font-bold text-amber-600 mb-2">{products.length}</div>
+            <div className="text-3xl font-bold text-amber-600 mb-2">{products?.length}</div>
             <div className="text-gray-600">Premium Products</div>
           </div>
           <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 text-center border border-amber-100">
@@ -80,14 +84,14 @@ function App() {
               Our Premium Collection
             </h2>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Discover our carefully curated selection of organic honey varieties, 
+              Discover our carefully curated selection of organic honey varieties,
               each with unique flavors and health benefits.
             </p>
           </div>
 
-          {filteredProducts.length > 0 ? (
+          {filteredProducts?.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredProducts.map((product) => (
+              {filteredProducts?.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
@@ -98,7 +102,7 @@ function App() {
           ) : (
             <div className="text-center py-16">
               <div className="text-gray-400 mb-4">
-                <Search className="w-16 h-16 mx-auto" />
+                <Search className="w-16 h-16 mx-auto" /> {/* ✅ fixed import */}
               </div>
               <h3 className="text-xl font-semibold text-gray-600 mb-2">No products found</h3>
               <p className="text-gray-500">Try adjusting your search terms</p>
